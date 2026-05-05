@@ -1,0 +1,30 @@
+{
+  "name": "ai-brain",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0",
+    "axios": "^1.16.0",
+    "boxen": "^5.1.2",
+    "child_process": "^1.0.2",
+    "cli-cursor": "^5.0.0",
+    "dotenv": "^16.6.1",
+    "express": "^5.2.1",
+    "https-proxy-agent": "^9.0.0",
+    "NeteaseCloudMusicApi": "^4.31.0",
+    "node-record-lpcm16": "^1.0.1",
+    "openai": "^6.35.0",
+    "ora": "^5.4.1",
+    "socket.io": "^4.8.3",
+    "undici": "^8.2.0"
+  }
+}

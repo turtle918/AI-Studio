@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <title>Claudio RadioX Pro - Fix</title>
+    <style>
+        /* 定义高级深色系配色 */
+        :root {
+            --primary: #00ff9d; /* 霓虹绿 */
+            --bg: #030303;     /* 极深灰背景 */
+            --glass: rgba(255, 255, 255, 0.05); /* 半透明玻璃 */
+            --border: rgba(255, 255, 255, 0.1);  /* 玻璃边框 */
+        }
+
+        /* 基础样式与黑色磨砂背景 */
+        body { 
+            background: var(--bg); 
+            background-image: radial-gradient(circle at 50% -20%, #1a3a2a 0%, var(--bg) 80%);
+            color: #fff; 
+            font-family: "Segoe UI", Roboto, "Source Han Sans CN", sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+            overflow: hidden;
+        }
+
+        /* 主应用卡片 - 增加磨砂质感 */
+        .app { 
+            width: 400px; 
+            height: 800px; 
+            background: rgba(10, 10, 10, 0.7);
+            backdrop-filter: blur(25px); /* 磨砂玻璃核心 */
+            border: 1px solid var(--border);
+            border-radius: 40px; 
+            padding: 30px; 
+            display: flex; 
+            flex-direction: column; 
+            box-sizing: border-box; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        /* 顶部时钟与日期 */
+        .header { text-align: center; margin: 20px 0 30px; }
+        .clock { font-size: 60px; font-weight: 200; letter-spacing: -2px; color: #fff; text-shadow: 0 0 15px rgba(0,255,157,0.3); }
+        .date { color: #666; font-size: 12px; letter-spacing: 2px; margin-top: 5px; text-transform: uppercase; }
+
+        /* 频谱动效与歌词分栏布局 */
+        .middle-panel { display: flex; gap: 15px; height: 160px; margin-bottom: 30px; }
+        
+        /* 频谱盒 */
+        .v-box { flex: 1; background: var(--glass); border-radius: 20px; display: flex; flex-direction: column; justify-content: flex-end; padding: 15px; border: 1px solid var(--border); }
+        .spectrum { display: flex; align-items: flex-end; gap: 3px; height: 40px; }
+        .bar { flex: 1; background: var(--primary); height: 4px; border-radius: 2px; transition: 0.1s; }
+        .active .bar { animation: fluctuate 0.6s infinite alternate ease-in-out; }
+        @keyframes fluctuate { from { height: 4px; opacity: 0.3; } to { height: 35px; opacity: 1; } }
+
+        /* 歌词盒 - 核心功能 */
+        .lyric-box { flex: 1.2; background: var(--glass); border-radius: 20px; padding: 15px; overflow: hidden; font-size: 13px; color: #666; position: relative; border: 1px solid var(--border); }
+        .lrc-content { transition: transform 0.3s ease; position: absolute; width: 85%; }
+        .lrc-line { margin-bottom: 12px; line-height: 1.4; transition: 0.3s; }
+        /* 当前歌词高亮绿色 */
+        .lrc-line.current { color: var(--primary); font-weight: bold; transform: scale(1.08); text-shadow: 0 0 8px rgba(0,255,157,0.5); }
+
+        /* 歌曲信息与交互进度条 */
+        .track-info { margin-bottom: 20px; text-align: center;}
+        .title { font-size: 24px; font-weight: 600; color: #fff; margin-bottom: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .artist { color: #555; font-size: 14px; }
+        
+        /* 进度条区域 */
+        .progress-area { margin-bottom: 25px; }
+        .time-labels { display: flex; justify-content: space-between; font-size: 11px; color: #444; margin-bottom: 6px; font-family: monospace; }
+        .bar-bg { width: 100%; height: 5px; background: #222; border-radius: 2.5px; cursor: pointer; position: relative; }
+        .bar-fill { height: 100%; background: var(--primary); width: 0%; border-radius: 2.5px; transition: width 0.1s linear; box-shadow: 0 0 10px rgba(0,255,157,0.5); }
+
+        /* 系统消息框 */
+        .chat { flex: 1; overflow-y: auto; background: rgba(0,0,0,0.3); border-radius: 15px; padding: 15px; margin-bottom: 25px; font-size: 13px; border: 1px solid var(--border); color: #888; }
+        .msg { margin-bottom: 12px; }
+        .msg b { color: var(--primary); font-size: 9px; opacity: 0.7; letter-spacing: 1px; }
+
+        /* 底部控制组 - 修复缺失的按钮 */
+        .controls { display: flex; justify-content: center; align-items: center; gap: 30px; }
+        
+        /* 播放/暂停键样式 - 你之前想要的东西 */
+        .control-btn { background: none; border: 1px solid var(--border); color: #fff; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: 0.3s; }
+        .control-btn:hover { background: var(--glass); transform: scale(1.05); }
+
+        /* 麦克风按键样式 */
+        .mic-btn { width: 64px; height: 64px; border-radius: 32px; border: none; background: var(--primary); cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 25px rgba(0, 255, 157, 0.4); transition: 0.3s; }
+        .mic-btn svg { width: 24px; fill: #000; }
+        .mic-btn.rec { background: #ff3b30; box-shadow: 0 0 30px rgba(255, 59, 48, 0.5); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        
+        audio { display: none; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="header">
+        <div class="clock" id="time">00:00</div>
+        <div class="date" id="date">JAN 01 2026</div>
+    </div>
+
+    <div class="middle-panel">
+        <div class="v-box" id="vBox">
+            <div class="spectrum" id="spec">
+                <script>for(let i=0;i<12;i++)document.write('<div class="bar"></div>')</script>
+            </div>
+        </div>
+        <div class="lyric-box">
+            <div class="lrc-content" id="lrcContent">准备就绪...</div>
+        </div>
+    </div>
+
+    <div class="track-info">
+        <div class="title" id="tName">Standby</div>
+        <div class="artist" id="aName">Claudio AI DJ</div>
+    </div>
+
+    <div class="progress-area">
+        <div class="time-labels">
+            <span id="curTime">0:00</span>
+            <span id="durTime">0:00</span>
+        </div>
+        <div class="bar-bg" onclick="seek(event)" id="barBg">
+            <div class="bar-fill" id="fill"></div>
+        </div>
+    </div>
+
+    <div class="chat" id="chat">
+        <div class="msg"><b>SYSTEM</b>这里会显示你说话的识别结果。</div>
+    </div>
+
+    <div class="controls">
+        <button class="control-btn" onclick="toggle()">⏯</button>
+        <button class="mic-btn" id="mBtn" onclick="record()">🎤</button>
+    </div>
+    <audio id="audio"></audio>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+    const audio = document.getElementById('audio');
+    const fill = document.getElementById('fill');
+    const lrcContent = document.getElementById('lrcContent');
+    let lyrics = [];
+
+    // 时间显示更新
+    setInterval(() => {
+        const n = new Date();
+        document.getElementById('time').innerText = n.toTimeString().slice(0,5);
+    }, 1000);
+
+    // 格式化时间函数
+    function fmt(s) {
+        const m = Math.floor(s/60);
+        const sec = Math.floor(s%60);
+        return `${m}:${sec.toString().padStart(2,'0')}`;
+    }
+
+    // 解析 LRC 歌词的核心函数 (增加了兼容性修复)
+    function parseLrc(lrc) {
+        lyrics = [];
+        if(!lrc) return;
+        const lines = lrc.split('\n');
+        lines.forEach(line => {
+            // 兼容 [01:23.45], [01:23.456] 和无毫秒的 [01:23]
+            const m = line.match(/\[(\d+):(\d+)(?:\.(\d+))?\](.*)/);
+            if(m) {
+                const time = parseInt(m[1]) * 60 + parseInt(m[2]) + (m[3] ? parseFloat("0." + m[3]) : 0);
+                lyrics.push({ t: time, txt: m[4].trim() });
+            }
+        });
+        
+        if (lyrics.length > 0) {
+            lrcContent.innerHTML = lyrics.map((l,i) => `<div class="lrc-line" id="lrc-${i}">${l.txt}</div>`).join('');
+        } else {
+            lrcContent.innerText = "本歌曲暂无歌词";
+        }
+    }
+
+    // 播放进度与歌词同步
+    audio.ontimeupdate = () => {
+        if(!audio.duration) return;
+        const pct = (audio.currentTime / audio.duration) * 100;
+        fill.style.width = pct + '%';
+        document.getElementById('curTime').innerText = fmt(audio.currentTime);
+        document.getElementById('durTime').innerText = fmt(audio.duration);
+
+        // 如果在播主持人语音，不更新歌词
+        if(audio.src.includes('dj_voice')) return;
+        
+        // 歌词滚动逻辑
+        const idx = lyrics.findIndex((l, i) => audio.currentTime >= l.t && (!lyrics[i+1] || audio.currentTime < lyrics[i+1].t));
+        if(idx !== -1) {
+            document.querySelectorAll('.lrc-line').forEach(el => el.classList.remove('current'));
+            const cur = document.getElementById(`lrc-${idx}`);
+            if(cur) {
+                cur.classList.add('current');
+                // 自动居中滚动，向上偏移60px以获得更好的视觉
+                lrcContent.style.transform = `translateY(${-cur.offsetTop + 60}px)`;
+            }
+        }
+    };
+
+    // 修复的进度条点击跳转逻辑
+    function seek(e) {
+        if(!audio.duration) return;
+        const box = e.currentTarget.getBoundingClientRect();
+        const pct = (e.clientX - box.left) / box.width;
+        audio.currentTime = pct * audio.duration;
+    }
+
+    // 播放/暂停控制
+    function toggle() {
+        if (!audio.src) return;
+        audio.paused ? audio.play() : audio.pause();
+    }
+
+    let rec, chunks = [];
+    async function record() {
+        const btn = document.getElementById('mBtn');
+        if(btn.classList.contains('rec')) {
+            rec.stop();
+            btn.classList.remove('rec');
+        } else {
+            // 开始录音时自动打断当前播放
+            audio.pause();
+            const s = await navigator.mediaDevices.getUserMedia({audio:true});
+            rec = new MediaRecorder(s);
+            chunks = [];
+            rec.ondataavailable = e => chunks.push(e.data);
+            rec.onstop = () => {
+                socket.emit('send_audio', new Blob(chunks));
+                s.getTracks().forEach(t => t.stop());
+            };
+            rec.start();
+            btn.classList.add('rec');
+        }
+    }
+
+    // 聊天框添加消息
+    socket.on('text_chunk', t => {
+        const d = document.createElement('div'); d.className = 'msg';
+        d.innerHTML = `<b>${t.includes('你说')?'YOU':'DJ'}</b>${t.replace(/你说: |主持人: /,'')}`;
+        const c = document.getElementById('chat'); c.appendChild(d); c.scrollTop = c.scrollHeight;
+    });
+
+    // 播放指令接收逻辑
+    socket.on('play_sequence', d => {
+        const p = d.trackInfo.split(' - ');
+        document.getElementById('tName').innerText = p[0];
+        document.getElementById('aName').innerText = p[1];
+        
+        // 容错解析歌词
+        try { parseLrc(d.lrc); } catch(e) { lrcContent.innerText = "歌词解析出错"; }
+        
+        document.getElementById('spec').parentElement.classList.add('active');
+        lrcContent.style.transform = 'translateY(0)'; // 重置歌词位置
+        audio.src = d.djAudio; 
+        audio.play().catch(()=>{ lrcContent.innerText = "浏览器拦截了声音，请先点击页面连线。"; });
+
+        audio.onended = () => {
+            if(audio.src.includes('dj_voice')) {
+                // 播完主持人声音，开始播免费音乐
+                audio.src = d.songAudio;
+                audio.play().catch(()=>{ lrcContent.innerText = "音乐加载失败 (版权限制)"; });
+            } else {
+                document.getElementById('spec').parentElement.classList.remove('active');
+            }
+        };
+    });
+</script>
+</body>
+</html>
